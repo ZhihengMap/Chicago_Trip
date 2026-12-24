@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>芝加哥冬日摄影 · 12.25–12.27</title>
+<style>
+  :root{
+    --bg:#eef2f0; --panel:#ffffff; --ink:#17201d; --muted:#6b7a75;
+    --line:#e2e8e5; --evergreen:#1f7a5c; --ocean:#2a7fb8; --sunset:#e8825a; --charge:#c8463c;
+    --chip:#f1f5f3; --shadow:0 8px 30px rgba(20,40,35,.10); --radius:16px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0e1512; --panel:#151d1a; --ink:#e8efec; --muted:#93a49e;
+      --line:#25322e; --chip:#1c2723; --shadow:0 10px 34px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; display:flex; flex-direction:column; min-height:100%;
+  }
+  header{background:linear-gradient(115deg,var(--evergreen),var(--ocean));color:#fff;padding:18px 22px}
+  header .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+  header h1{margin:4px 0 2px;font-size:23px;font-weight:700}
+  header .sub{font-size:13.5px;opacity:.92}
+  .strip{display:flex;gap:8px;overflow-x:auto;padding:12px 22px 14px;background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:thin}
+  .strip::-webkit-scrollbar{height:6px}
+  .strip::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 13px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:74px;transition:.15s;font:inherit;text-align:left}
+  .tab:hover{border-color:var(--evergreen)}
+  .tab .d{font-weight:700;font-size:14px;line-height:1}
+  .tab .w{font-size:11px;color:var(--muted)}
+  .tab.active{background:var(--evergreen);border-color:var(--evergreen);color:#fff}
+  .tab.active .w{color:rgba(255,255,255,.85)}
+  .tab.ov{min-width:64px}
+  main{flex:1;display:grid;grid-template-columns:1.55fr 1fr;gap:16px;padding:16px 22px 22px;min-height:0}
+  .mapwrap{position:relative;background:var(--panel);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;flex-direction:column;min-height:460px}
+  #map{flex:1;width:100%;background:var(--chip)}
+  .triptime{position:absolute;top:12px;left:12px;z-index:4;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 11px;font-size:12.5px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.14);pointer-events:none}
+  .triptime:empty{display:none}
+  .mapbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .mapbar a{color:#fff;background:var(--ocean);text-decoration:none;padding:7px 12px;border-radius:9px;font-weight:600;font-size:12.5px;white-space:nowrap}
+  .mapbar a:hover{filter:brightness(1.06)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  /* overlay for key help */
+  .overlay{position:absolute;inset:0;background:var(--panel);display:flex;align-items:center;justify-content:center;padding:26px;z-index:5;overflow:auto}
+  .overlay .box{max-width:460px}
+  .overlay h3{margin:0 0 8px;font-size:17px}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.6;margin:8px 0}
+  .overlay ol{font-size:13.5px;line-height:1.7;padding-left:20px;margin:10px 0}
+  .overlay li{margin-bottom:7px}
+  .overlay a{color:var(--ocean)}
+  .overlay code{background:var(--chip);padding:2px 6px;border-radius:5px;font-size:12.5px;word-break:break-all}
+  .overlay .tip{font-size:12.5px;background:var(--chip);border-radius:9px;padding:9px 11px}
+  .hidden{display:none!important}
+  /* panel */
+  .panel{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);overflow:auto;padding:18px 18px 24px;min-height:0}
+  .panel h2{margin:0 0 2px;font-size:19px}
+  .panel .route{color:var(--evergreen);font-weight:700;font-size:14px;margin-bottom:8px}
+  .panel .note{background:var(--chip);border-radius:11px;padding:10px 12px;font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:16px}
+  .sec{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 9px;font-weight:700}
+  .card{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--evergreen);border-radius:11px;padding:11px 12px;margin-bottom:9px;text-decoration:none;color:inherit;transition:.15s;background:var(--panel)}
+  a.card:hover{transform:translateX(2px);border-color:var(--evergreen)}
+  .card.hotel{border-left-color:var(--sunset)}
+  .card.suggest{border-left-color:var(--ocean);border-left-style:dashed}
+  .card.stop{border-left-color:var(--muted)}
+  .card.charge{border-left-color:var(--charge)}
+  .card.charge .num{background:var(--charge)}
+  .card .num{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--evergreen);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .card.suggest .num{background:var(--ocean)}
+  .card.stop .num{background:var(--muted)}
+  .card .ico{font-size:18px;line-height:1.2}
+  .card .body{flex:1;min-width:0}
+  .card .nm{font-weight:600;font-size:14.5px}
+  .card .meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .badge{display:inline-block;background:var(--chip);color:var(--muted);font-size:11px;padding:2px 7px;border-radius:6px;margin:5px 5px 0 0;font-weight:600}
+  .card .go{color:var(--muted);font-size:12px;align-self:center;white-space:nowrap}
+  .hlinks{margin-top:7px;display:flex;gap:14px;flex-wrap:wrap}
+  .hlinks a{font-size:12px;text-decoration:none;font-weight:600}
+  .ovday{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;cursor:pointer;transition:.15s;background:var(--panel)}
+  .ovday:hover{border-color:var(--evergreen);transform:translateX(2px)}
+  .ovday .dd{flex:0 0 auto;width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--evergreen),var(--ocean));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .ovday .dd b{font-size:15px}.ovday .dd span{font-size:10px;opacity:.85;margin-top:2px}
+  .ovday .oc{flex:1;min-width:0}
+  .ovday .oc .r{font-weight:600;font-size:14.5px}
+  .ovday .oc .s{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .foot{padding:6px 22px 18px;color:var(--muted);font-size:12px;text-align:center}
+  @media (max-width:880px){
+    html,body{height:auto}
+    body{min-height:100vh}
+    main{display:block;flex:none;padding:12px 14px 22px}
+    .mapwrap{min-height:0;height:52vh;margin-bottom:12px}
+    .panel{overflow:visible;max-height:none;min-height:0}
+  }
+  /* ---- 芝加哥页新增:时间轴、路线视图、实用信息 ---- */
+  :root{--transit:#7a5cc0;--key:#c8463c;--gold:#e9b44c}
+  header .now{display:inline-block;margin-top:10px;background:rgba(0,0,0,.2);border-radius:9px;padding:6px 11px;font-size:13px;line-height:1.5}
+  .views{position:absolute;top:12px;right:62px;z-index:4;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+  .views:empty{display:none}
+  .views button{border:0;background:none;color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;border-radius:7px;padding:5px 10px;cursor:pointer}
+  .views button.on{background:var(--evergreen);color:#fff}
+  .ln{width:18px;height:4px;border-radius:2px;display:inline-block}
+  .card .tm{font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;color:var(--evergreen);margin-right:7px}
+  .card .txt{font-size:13px;color:var(--muted);line-height:1.6;margin-top:4px}
+  .card.move{border-left-color:var(--transit);background:var(--chip)}
+  .card.move .tm{color:var(--transit)}
+  .card.charge .tm,.card.key .tm{color:var(--key)}
+  .card.food{border-left-color:var(--sunset)}
+  .card.food .num{background:var(--sunset)}
+  .card.past{opacity:.5}
+  .card.cur,.card.next{outline:2px solid var(--ocean)}
+  .badge.k{background:var(--key);color:#fff}
+  .badge.st{background:var(--ocean);color:#fff}
+  .hlinks a{color:var(--ocean);padding:3px 0}
+  .figs{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:10px}
+  .figs span{display:block;font-size:11.5px;color:var(--muted)}
+  .figs b{font-size:16px;font-variant-numeric:tabular-nums}
+  .light{display:flex;height:12px;border-radius:6px;overflow:hidden}
+  .light i{display:block;height:100%}
+  .lticks{position:relative;height:22px;font-size:11.5px;color:var(--muted);margin-bottom:12px}
+  .lticks span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+  .lticks span:first-child{transform:none}.lticks span:last-child{transform:translateX(-100%)}
+  .check{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:9px;font-size:13.5px;line-height:1.55;cursor:pointer}
+  .check input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--evergreen)}
+  .check input:checked+span{color:var(--muted);text-decoration:line-through}
+  .fine{font-size:12px;color:var(--muted);line-height:1.6;margin-top:16px}
+  button:focus-visible,a:focus-visible,.ovday:focus-visible{outline:3px solid var(--ocean);outline-offset:2px}
+  @media (max-width:880px){.triptime{top:56px;max-width:calc(100% - 84px)}.triptime:has(+ .views:empty){top:12px}.views{left:12px;right:auto}.mapbar{align-items:flex-end}}
+</style>
+</head>
+<body>
+  <header>
+    <div class="kicker">Chicago Winter Photo Trip</div>
+    <h1>芝加哥冬日摄影 🌆📷</h1>
+    <div class="sub">12 月 25 – 27 日 · 3 天 2 晚 · Columbus 出发，住 Best Western River North 两晚 · 除注明东部时间外，都是芝加哥时间</div>
+    <div class="now" id="now" aria-live="polite"></div>
+  </header>
+
+  <nav class="strip" id="strip"></nav>
+
+  <main>
+    <div class="mapwrap">
+      <div id="map"></div>
+      <div id="tripTime" class="triptime"></div>
+      <div id="views" class="views"></div>
+      <div class="overlay hidden" id="overlay"></div>
+      <div class="mapbar">
+        <div class="legend">
+          <span><i class="dot" style="background:#1f7a5c"></i>机位</span>
+          <span><i class="dot" style="background:#c8463c"></i>充电</span>
+          <span><i class="dot" style="background:#e8825a"></i>住宿 / 吃饭</span>
+          <span><i class="ln" style="background:#1f7a5c"></i>步行</span>
+          <span><i class="ln" style="background:#7a5cc0"></i>公交 / L 线</span>
+          <span><i class="ln" style="background:#2a7fb8"></i>开车</span>
+        </div>
+        <a id="openMaps" target="_blank" rel="noopener">在 Google 地图打开 ↗</a>
+      </div>
+    </div>
+    <aside class="panel" id="panel"></aside>
+  </main>
+
+  <div class="foot">数字=街景机位 ①–⑨，★=天际线机位 · 点标记看名字和链接，点路线看这一段的时长 · 步行和公交路线由 Google 计算，可能和行程写的走法略有不同</div>
+
+<script>
+/* ==========================================================================
+   ①  Google Maps API Key(和之前两个行程网页共用)
+   ========================================================================== */
+const GOOGLE_MAPS_API_KEY = "AIzaSyDEgM9ak-YVLqLVKfHE3FU9nGlwE5umR68";
+
+/* ==========================================================================
+   ②  地点表 —— ll 是核对过的坐标,q 是 Google 地图搜索词,tag 决定颜色,l 是图钉上的字
+   ========================================================================== */
+const P = {
+  home:{name:"Columbus", q:"Columbus, OH", ll:[39.96205,-83.00242], tag:"start", l:"家"},
+  hotel:{name:"Best Western River North", q:"Best Western River North Hotel, 125 W Ohio St, Chicago, IL 60654", ll:[41.89211,-87.63208], tag:"hotel", l:"宿"},
+  s1:{name:"① 芝加哥剧院 Chicago Theatre", q:"Chicago Theatre, 175 N State St, Chicago, IL 60601", ll:[41.8853,-87.62775], tag:"sight", l:"1"},
+  s2:{name:"② Washington/Wabash 站", q:"Washington/Wabash Station, Chicago, IL", ll:[41.88246,-87.62619], tag:"sight", l:"2"},
+  s3:{name:"③ Adams/Wabash 站", q:"Adams/Wabash Station, Chicago, IL", ll:[41.87953,-87.62604], tag:"sight", l:"3"},
+  s4:{name:"④ Wells St 桥", q:"Wells Street Bridge, Chicago, IL", ll:[41.8877,-87.63393], tag:"sight", l:"4"},
+  s5:{name:"⑤ 200 N Clark 车库 8 楼", q:"200 N Clark St, Chicago, IL 60601", ll:[41.88605,-87.63115], tag:"sight", l:"5"},
+  s6:{name:"⑥ 千禧公园西侧平台", q:"Cloud Gate, Millennium Park, Chicago, IL", ll:[41.88266,-87.6233], tag:"sight", l:"6"},
+  s7:{name:"⑦ Randolph & Michigan 朝西", q:"E Randolph St & N Michigan Ave, Chicago, IL", ll:[41.88439,-87.62455], tag:"sight", l:"7"},
+  s8:{name:"⑧ Wells & Lake 东南角车库", q:"N Wells St & W Lake St, Chicago, IL", ll:[41.88574,-87.63394], tag:"sight", l:"8"},
+  s9:{name:"⑨ Wells & Kinzie 东侧车库顶层", q:"N Wells St & W Kinzie St, Chicago, IL", ll:[41.88916,-87.63401], tag:"sight", l:"9"},
+  adler:{name:"Adler 天文馆草坪", q:"Adler Planetarium, Chicago, IL", ll:[41.86641,-87.60679], tag:"sight", l:"★"},
+  beach:{name:"North Avenue Beach", q:"North Avenue Beach, Chicago, IL", ll:[41.9118,-87.6262], tag:"sight", l:"★"},
+  t360:{name:"360 CHICAGO（94 层）", q:"360 CHICAGO, 875 N Michigan Ave, Chicago, IL 60611", ll:[41.89901,-87.62324], tag:"sight", l:"★"},
+  m600:{name:"麦当劳 · 600 N Clark", q:"McDonald's, 600 N Clark St, Chicago, IL 60654", ll:[41.89287,-87.63155], tag:"food", l:"食"},
+  m10:{name:"麦当劳 · 10 E Chicago Ave", q:"McDonald's, 10 E Chicago Ave, Chicago, IL 60611", ll:[41.89696,-87.62771], tag:"food", l:"食"},
+  m233:{name:"麦当劳 · 233 N Michigan", q:"McDonald's, 233 N Michigan Ave, Chicago, IL 60601", ll:[41.8871,-87.62322], tag:"food", l:"食"},
+  richmond:{name:"Tesla 超充 · Richmond IN(Meijer)", q:"Tesla Supercharger, 2507 Chester Blvd, Richmond, IN 47374", ll:[39.86812,-84.88611], tag:"charge", l:"⚡"},
+  lafayette:{name:"Tesla 超充 · Lafayette IN(Meijer)", q:"Tesla Supercharger, Meijer, State Road 26 E, Lafayette, IN 47905", ll:[40.41483,-86.8127], tag:"charge", l:"⚡"},
+  merrill:{name:"Tesla 超充 · Merrillville IN（备用）", q:"Tesla Supercharger, 611 W Lincoln Hwy, Merrillville, IN 46410", ll:[41.4678,-87.34596], tag:"charge", l:"⚡"},
+  doty:{name:"Tesla 超充 · S Doty Ave", q:"Tesla Supercharger, 760 E 111th St, Chicago, IL 60628", ll:[41.69293,-87.60163], tag:"charge", l:"⚡"},
+  canal:{name:"Tesla 超充 · 1100 S Canal St（备用）", q:"Tesla Supercharger, 1100 S Canal St, Chicago, IL 60607", ll:[41.86912,-87.63992], tag:"charge", l:"⚡"},
+  grand:{name:"红线 Grand 站", q:"Grand Red Line Station, N State St, Chicago, IL", ll:[41.89153,-87.62795], tag:"station", l:"站"},
+  lake:{name:"红线 Lake 站", q:"Lake Red Line Station, 188 N State St, Chicago, IL", ll:[41.88463,-87.62792], tag:"station", l:"站"},
+  clarkdiv:{name:"红线 Clark/Division 站", q:"Clark/Division Red Line Station, 1200 N Clark St, Chicago, IL", ll:[41.9039,-87.6315], tag:"station", l:"站"},
+  bus22:{name:"#22 Clark 公交 · Clark & Ohio", q:"N Clark St & W Ohio St, Chicago, IL", ll:[41.89243,-87.63115], tag:"station", l:"站"}
+};
+
+/* ==========================================================================
+   ③  行程数据
+       items: { t 时间， m 当天第几分钟（芝加哥时间）, p 地点， name, txt, by 交通， key 重点， opt 可选， nav 导航方式 }
+       views: 地图视图；legs 里 by: D 开车 / W 步行 / T 公交地铁，dep 是公交出发时间
+   ========================================================================== */
+const DAYS = [
+  {
+    id:"d25", date:"12.25", iso:"2026-12-25", wd:"周五 · 圣诞", title:"Columbus → 芝加哥", from:"Columbus", to:"芝加哥",
+    sum:"街景白天 + Adler 日落蓝调 + Loop 夜景",
+    note:"清早出发，中途充两次电，中午到芝加哥停好车。下午步行拍街景，去 Adler 拍日落和蓝调，晚上回 Loop 拍夜景。市区里全程步行、坐公交和 L 线。",
+    figs:[["金色时刻","15:40"],["日落","16:24"],["蓝调","16:40–17:05"],["天全黑","17:31"]],
+    sun:[369,404,436,480,940,984,1016,1051],
+    items:[
+      {t:"05:30", tz:"东部时间", m:270, p:"home", name:"从 Columbus 出发", by:"开车", txt:"圣诞 Meijer 关门，早午饭自带。"},
+      {p:"richmond", txt:"2507 Chester Blvd，去程第一次充电。"},
+      {p:"lafayette", txt:"I-65 Exit 172。充到车机显示到芝加哥还剩 15% 以上再走，不够就在 Merrillville 补几分钟。"},
+      {t:"11:30", m:690, p:"hotel", name:"到 Best Western 停车", by:"开车", nav:"driving", txt:"进城走 Dan Ryan(I-90/94)，别走湖滨大道：Bears 12:00 在 Soldier Field 开球。酒店 15:00 才能入住，提前打电话确认能不能先停车、寄存行李；不行就改停 200 N Clark 车库（SpotHero 上能订），后面的顺序照走。"},
+      {t:"11:45", m:705, p:"s9", by:"步行", nav:"walking", badge:"☀️ 白天", txt:"从酒店走 6 分钟，上车库顶层，朝西拍 S 弯。中午太阳在南，⑨④⑧⑤ 这几处都是顺光或侧光。"},
+      {t:"12:05", m:725, p:"s4", by:"步行", nav:"walking", badge:"☀️ 白天", txt:"桥的东西两侧都拍。"},
+      {t:"12:25", m:745, p:"s8", by:"步行", nav:"walking", badge:"☀️ 白天", txt:"俯拍 L 线交汇口。"},
+      {t:"12:45", m:765, p:"s5", by:"步行", nav:"walking", badge:"☀️ 白天", txt:"从 ⑧ 往东走 3 分钟，到 8 楼俯拍。"},
+      {t:"13:15", m:795, p:"s1", by:"步行", nav:"walking", badge:"☀️ 白天", txt:"在 State 街东侧人行道拍剧院招牌。"},
+      {t:"13:35", m:815, p:"s2", by:"步行", nav:"walking", badge:"☀️ 白天", txt:"进站朝北拍轨道和 Trump Tower，顺光。第一次进站时买一张 1-Day Pass,24 小时内地铁公交随便坐。"},
+      {t:"13:55", m:835, p:"s3", by:"L 线一站", nav:"transit", badge:"☀️ 白天", txt:"朝南拍，逆光，能拍到轨道投下的条纹影子。和 ② 只付一次车费。"},
+      {t:"14:15", m:855, move:1, ico:"🚌", name:"坐 #146 去 Adler", by:"公交", nav:"transit", np:"adler", txt:"从 Adams/Wabash 往西走一个街区到 State 街，坐 #146 南行到终点站 Adler(Solidarity Dr & Planetarium)，约 20 分钟。比赛日万一改道，就下车走过去；全程步行约 35 分钟。赶在 15:15 球赛散场前到。"},
+      {t:"14:50–17:15", m:890, p:"adler", key:1, name:"Adler 天际线：日落 + 蓝调", txt:"15:40 进入金色时刻 → 16:24 日落（方位 239°，在天际线左侧）→ 16:40–17:05 蓝调，城市灯光和天空最平衡。预报阵风 30 mph 以上：脚架压低、挂上包，单张曝光尽量控制在 1–2 秒，多拍几张挑。"},
+      {t:"17:15", m:1035, move:1, ico:"🚌", name:"坐 #146 回市中心", by:"公交", nav:"transit", np:"s6", txt:"在 Adler 终点站上车北行，到 State & Washington 下车，往东走 4 分钟就是千禧公园。"},
+      {t:"17:50", m:1070, p:"s6", by:"步行", nav:"walking", badge:"🌙 夜景", txt:"城市圣诞树和 Cloud Gate。"},
+      {t:"18:10", m:1090, p:"s7", by:"步行", nav:"walking", badge:"🌙 夜景", txt:"Randolph 街朝西。圣诞夜车少，光轨稀，可以多张叠加。"},
+      {t:"18:30", m:1110, p:"s1", by:"步行", nav:"walking", badge:"🌙 夜景", txt:"剧院招牌，赶在 21:00 拆除施工之前。"},
+      {t:"18:50", m:1130, p:"s2", by:"步行", nav:"walking", badge:"🌙 夜景", txt:"圣诞按周日班次，等车久一点。"},
+      {t:"19:10", m:1150, p:"s3", by:"L 线一站", nav:"transit", badge:"🌙 夜景", txt:"拍完不出站。"},
+      {t:"19:25", m:1165, move:1, ico:"🚇", name:"坐绿线到 Clark/Lake", by:"L 线", txt:"坐 Harlem/Lake 方向，两站就到（State/Lake 站关闭，车不停）。"},
+      {t:"19:35", m:1175, p:"s5", by:"步行", nav:"walking", badge:"🌙 夜景", txt:"8 楼俯拍 Clark/Lake 路口和列车，镜头留在护栏内。"},
+      {t:"19:55", m:1195, move:1, ico:"🚶", name:"走回酒店，入住", by:"步行", nav:"walking", np:"hotel", txt:"步行约 11 分钟。白天如果停的是 200 N Clark，就取车开过去，约 5 分钟。"},
+      {t:"20:15", m:1215, p:"m600", name:"晚饭 · 600 N Clark 麦当劳", by:"步行", nav:"walking", txt:"就在酒店对面。圣诞当天营业时间可能变。"}
+    ],
+    hotel:1,
+    views:[
+      {label:"市区", legs:[
+        {by:"W", pts:["hotel","s9","s4","s8","s5","s1","s2"]},
+        {by:"T", pts:["s2","s3"], dep:"2026-12-25T13:45:00-06:00"},
+        {by:"T", pts:["s3","adler"], dep:"2026-12-25T14:15:00-06:00"},
+        {by:"T", pts:["adler","s6"], dep:"2026-12-25T17:15:00-06:00"},
+        {by:"W", pts:["s6","s7","s1"]},
+        {by:"T", pts:["s3","s5"], dep:"2026-12-25T19:25:00-06:00"},
+        {by:"W", pts:["s5","hotel","m600"]}],
+       open:["s9","s4","s8","s5","s1","s2","s3","adler","s6","s7"], mode:"walking"},
+      {label:"去程公路", legs:[{by:"D", pts:["home","richmond","lafayette","hotel"]}], open:["home","richmond","lafayette","hotel"], mode:"driving"}
+    ]
+  },
+  {
+    id:"d26", date:"12.26", iso:"2026-12-26", wd:"周六", title:"日出 · 360 · 烟花", from:"North Avenue Beach 日出", to:"360 日落",
+    sum:"湖边日出 + 360 日落 + Navy Pier 烟花 + 河边夜景",
+    note:"清早去 North Avenue Beach 拍日出，补 ⑦⑥ 的白天，回酒店睡一觉。下午到晚上在 360，20:00 去 Adler 拍烟花，最后补河边几处夜景。今天不动车、不退房。",
+    figs:[["晨间蓝调","06:40–07:00"],["日出","07:17"],["360 上日落","16:27"],["蓝调","16:45–17:05"],["烟花","20:00"]],
+    sun:[369,404,437,480,941,985,1017,1052],
+    items:[
+      {t:"05:55", m:355, move:1, ico:"🚌", name:"坐 #22 去 North Avenue Beach", by:"公交", nav:"transit", np:"beach", txt:"酒店旁边 Clark & Ohio 上 #22 Clark 北行，到 Clark/North 下车（约 12 分钟），再往东穿过公园、过 Lake Shore Drive 走到海滩，约 12 分钟。昨天买的 1-Day Pass 还能用。清早班次少，出门前在 Transit 或 Ventra app 看实时到站。"},
+      {t:"06:35–07:50", m:395, p:"beach", key:1, name:"North Avenue Beach：日出天际线", txt:"06:40–07:00 蓝调，城里的灯还亮着 → 07:17 日出（方位 121°，在左边湖面上）→ 楼面被照成金色。日出点到 Willis 夹角 73°,24mm 横幅刚好装下。预报多云，没朝霞就以蓝调为主。"},
+      {t:"07:50", m:470, move:1, ico:"🚇", name:"坐红线回市中心", by:"步行 + 红线", nav:"transit", np:"s7", txt:"沿湖边往南、再往西走到 Clark/Division 站（约 20 分钟），红线坐到 Lake 站(State & Lake)，出站往东走 6 分钟到 ⑦，约 08:30 到。"},
+      {t:"08:40", m:520, p:"s7", by:"步行", nav:"walking", badge:"☀️ 白天", txt:"朝西用中长焦，上午太阳在身后是顺光。"},
+      {t:"08:50", m:530, p:"s6", by:"步行", nav:"walking", badge:"☀️ 白天", txt:"千禧公园西侧，就在 ⑦ 旁边。"},
+      {t:"09:05", m:545, p:"m233", name:"早饭 · 233 N Michigan 麦当劳", by:"步行", nav:"walking", txt:"就在 ⑦ 北边一个街区。"},
+      {t:"09:35", m:575, move:1, ico:"🚇", name:"坐红线回酒店睡觉", by:"红线", nav:"transit", np:"hotel", txt:"Lake 站坐红线北行一站到 Grand，出站走 7 分钟到酒店。今天不退房，可以睡到 13:15。"},
+      {t:"13:45", m:825, p:"m10", name:"午饭 · 10 E Chicago Ave 麦当劳", by:"步行", nav:"walking", txt:"从酒店走约 11 分钟，吃完到 360 约 7 分钟。"},
+      {t:"14:30–19:00", m:870, p:"t360", key:1, name:"360 CHICAGO：下午 → 日落 → 蓝调 → 夜景", by:"步行", nav:"walking", txt:"下午拍北面和东面（太阳在身后或侧面）→ 15:41 金色时刻 → 16:27 日落看西南（94 层比地面晚约 2 分钟），落日到 Willis 夹角 33°,50mm 能放进一张 → 16:45–17:05 蓝调回到南面，拍天际线和 Lake Shore Drive 的弯道 → 夜景。饿了在北侧的 CloudBar 买小吃。"},
+      {t:"19:00", m:1140, move:1, ico:"🚌", name:"坐 #146 去 Adler", by:"公交", nav:"transit", np:"adler", txt:"360 门口的 Michigan/Delaware 站上 #146 南行，坐到终点站 Adler，约 30 分钟。上车前再买一张 1-Day Pass，能一直用到明天傍晚。"},
+      {t:"20:00", m:1200, p:"adler", key:1, name:"Navy Pier 冬季烟花（在 Adler 拍）", txt:"约 10 分钟，本季最后一场。在 Adler 草坪拍：烟花在方位 12°,Aon 在 330°,35mm 能同框，带三脚架。看天气，取消不补放。"},
+      {t:"20:15", m:1215, move:1, ico:"🚌", name:"坐 #146 北行到 State & Lake", by:"公交", nav:"transit", np:"lake", txt:"在 Adler 终点站上车，约 20 分钟。下车往西走 3 个街区到 ⑤。"},
+      {t:"20:40", m:1240, p:"s5", by:"步行", nav:"walking", badge:"🌙 夜景", txt:"8 楼补一张周六车多的。周六车次比圣诞密，拍列车更容易。"},
+      {t:"20:55", m:1255, p:"s8", by:"步行", nav:"walking", badge:"🌙 夜景", txt:"俯拍 L 线交汇口。"},
+      {t:"21:10", m:1270, p:"s4", by:"步行", nav:"walking", badge:"🌙 夜景", txt:"河道两岸的灯光，列车从桥的上层开过。"},
+      {t:"21:25", m:1285, p:"s9", by:"步行", nav:"walking", badge:"🌙 夜景", txt:"车库顶层，朝西拍 S 弯。"},
+      {t:"21:45", m:1305, p:"m600", name:"走回酒店 · 晚饭", by:"步行", nav:"walking", txt:"从 ⑨ 走约 6 分钟，在酒店对面 600 N Clark 的麦当劳买晚饭。"}
+    ],
+    hotel:1,
+    views:[
+      {label:"全天", legs:[
+        {by:"T", pts:["hotel","beach"], dep:"2026-12-26T05:55:00-06:00"},
+        {by:"T", pts:["beach","s7"], dep:"2026-12-26T07:50:00-06:00"},
+        {by:"W", pts:["s7","s6","m233"]},
+        {by:"T", pts:["m233","hotel"], dep:"2026-12-26T09:35:00-06:00"},
+        {by:"W", pts:["hotel","m10","t360"]},
+        {by:"T", pts:["t360","adler"], dep:"2026-12-26T19:00:00-06:00"},
+        {by:"T", pts:["adler","s5"], dep:"2026-12-26T20:15:00-06:00"},
+        {by:"W", pts:["s5","s8","s4","s9","m600"]}],
+       open:["hotel","beach","s7","s6","m233","m10","t360","adler","s5"], mode:"transit"},
+      {label:"河边夜景", legs:[{by:"W", pts:["s5","s8","s4","s9","m600","hotel"]}], open:["s5","s8","s4","s9","m600"], mode:"walking"}
+    ]
+  },
+  {
+    id:"d27", date:"12.27", iso:"2026-12-27", wd:"周日 · 回家", title:"芝加哥 → Columbus", from:"芝加哥", to:"Columbus",
+    sum:"日出备选 + 开车回家",
+    note:"昨天日出没拍好，可以清早开车去 Adler 补拍。11:00 退房，回程充三次电，约 19:15（东部时间）到家。",
+    figs:[["天开始亮","06:45"],["日出","07:17"],["退房","11:00"]],
+    sun:[370,405,437,481,942,985,1018,1053],
+    items:[
+      {t:"06:35", m:395, p:"adler", opt:1, name:"日出备选 · Adler", by:"开车", nav:"driving", txt:"只在 12/26 日出没拍好时去，反正要开车回家，这次就直接开车。可以换到 Adler：太阳从身后升起，整排楼的正面受光。目前预报晴间多云。"},
+      {t:"11:00", m:660, move:1, ico:"🚗", name:"退房，开车回家", by:"开车", txt:"酒店能充上特斯拉的话，第一站 S Doty 可以跳过。"},
+      {p:"doty", nav:"driving", txt:"I-94 上，760 E 111th St，最高 250 kW，充到九成约 25–30 分钟。"},
+      {p:"lafayette", txt:"I-65 Exit 172。"},
+      {p:"richmond", txt:"2507 Chester Blvd，最后一次充电。"}
+    ],
+    hotel:0,
+    views:[{label:"回程公路", legs:[{by:"D", pts:["hotel","doty","lafayette","richmond","home"]}], open:["hotel","doty","lafayette","richmond","home"], mode:"driving"}]
+  }
+];
+
+const SPOTS = [
+  {p:"s1", when:"白天 12.25 13:15 · 夜景 12.25 18:30", txt:"站在 State 街东侧人行道拍招牌。原帖的 State/Lake 站天桥机位没了：车站 2026 年 1 月起关闭拆除，要到 2029 年年中才重开；拆除施工多在 21:00 以后，夜景要赶在这之前。"},
+  {p:"s2", when:"白天 12.25 13:35 · 夜景 12.25 18:50", txt:"进站付费，站台上朝北拍 L 线轨道和远处的 Trump Tower，中午是顺光。"},
+  {p:"s3", when:"白天 12.25 13:55 · 夜景 12.25 19:10", txt:"朝南拍百年老站。白天总是逆光，轨道会在 Wabash 街上投下条纹影子。和 ② 之间坐一站，不用再付钱。"},
+  {p:"s4", when:"白天 12.25 12:05 · 夜景 12.26 21:10", txt:"东侧看河道两岸的楼和天际线，西侧看 Merchandise Mart 和 Wolf Point。L 线列车从桥的上层开过。"},
+  {p:"s5", when:"白天 12.25 12:45 · 夜景 12.25 19:35 · 补拍 12.26 20:40", txt:"俯拍 Clark/Lake 路口和列车的“盗梦空间”视角，只有 8 楼能拍，镜头留在护栏内。不在这里停车的话，进去拍和 ⑧⑨ 一样属于灰色地带，被拦就走。"},
+  {p:"s6", when:"夜景 12.25 17:50 · 白天 12.26 08:50", txt:"城市圣诞树亮到 2027 年 1 月 10 日，旁边就是 Cloud Gate。"},
+  {p:"s7", when:"夜景 12.25 18:10 · 白天 12.26 08:40", txt:"中长焦压缩街道。上午太阳在身后是顺光；圣诞夜车少，光轨用多张叠加（变亮模式）来补。"},
+  {p:"s8", when:"白天 12.25 12:25 · 夜景 12.26 20:55", txt:"广角俯拍 L 线交汇口。这不是你停车的车库，进去拍属于灰色地带，被拦就走。"},
+  {p:"s9", when:"白天 12.25 11:45 · 夜景 12.26 21:25", txt:"朝西拍 L 线的 S 弯，白天也出片，Merchandise Mart 站就在旁边。同样是别家的车库。"},
+  {p:"adler", when:"日落 + 蓝调 12.25（日落 16:24）· 烟花 12.26 20:00 · 日出备选 12.27", txt:"整排天际线隔着 Monroe Harbor。傍晚太阳在天际线左侧，蓝调最出片；日出时太阳在身后，楼面受光。"},
+  {p:"beach", when:"日出 12.26 06:35（日出 07:17）", txt:"朝南看天际线，太阳从左边的湖面升起。"},
+  {p:"t360", when:"下午到夜景 12.26 14:30–19:00（日落 16:27）", txt:"875 N Michigan Ave，每天 9:00–23:00,22:00 最后入场，12/25 闭馆。买普通票进去可以一直待着。"}
+];
+
+const INFO = [
+  {h:"⚡ 充电", list:[
+    {p:"richmond", txt:"去程和回程都在这里充。Meijer,2507 Chester Blvd。"},
+    {p:"lafayette", txt:"去程和回程都在这里充。Meijer,I-65 Exit 172。"},
+    {p:"merrill", txt:"去程电量不够时再加。Meijer,611 W Lincoln Hwy。"},
+    {p:"doty", txt:"12/27 出发后的第一站，在 I-94 上（760 E 111th St,Culver's 旁边）,8 个桩，最高 250 kW。车在市区基本不动，出发时大约还剩两成多，开过去约 17 英里，充到九成约 25–30 分钟。"},
+    {p:"canal", txt:"S Doty 排队时改去这里：14 个桩，最高 72 kW，紧挨 I-90/94。"},
+    {ico:"🔌", name:"酒店的充电点", txt:"Best Western 的介绍里写有电动车充电点，但查不到是什么插头。入住前问一下：如果是特斯拉插头，晚上插上就能充满，回程的 S Doty 可以跳过。"},
+    {ico:"🔋", name:"停着的时候", txt:"车在酒店停两晚，记得关哨兵模式，省电。"}]},
+  {h:"🅿️ 停车", list:[
+    {p:"hotel", txt:"楼内自助停车，每天 $49–52，每间房限一辆，先到先得，车多时改成代客泊车。进出要不要另收费，各网站说法不一；改坐地铁以后车两天基本不动，影响不大。"},
+    {p:"s5", name:"200 N Clark 车库（备用）", txt:"只在 12/25 酒店不让提前停车时用，SpotHero 或 ParkWhiz 上能订。入口在 Clark 街西侧、Haddock Pl 后面的绿色 Self Park 牌，隔壁 111 W Wacker 的车库不认这个预订。"},
+    {ico:"🌅", name:"12/27 开车拍日出的话", txt:"Adler 旁边的停车场 4–12 小时 $30,Solidarity Dr 路边也能停；North Avenue Beach 停车场 6:00 开门，约每小时 $4。"}]},
+  {h:"🚇 地铁和公交", list:[
+    {ico:"💳", name:"怎么付钱", txt:"进站或上车刷带感应的信用卡、手机钱包或 Ventra 卡都行。坐得多就买 1-Day Pass,24 小时内随便坐（官方 2023 年票价表是 $5,2026 年宣布涨 $1，以 Ventra app 显示为准）:12/25 第一次进站时买一张，能用到 12/26 中午；12/26 傍晚坐 #146 前再买一张。"},
+    {ico:"🚌", name:"#146 公交", txt:"Adler 和市中心之间的直达车，终点站就在 Adler,State 街和 Michigan Ave 沿线都有站，360 门口的 Michigan/Delaware 也停。周末往 Adler 方向末班约 22:40，从 Adler 出发的末班约 23:40。"},
+    {p:"grand", txt:"红线 24 小时运营。这是离酒店最近的站，步行约 7 分钟。"},
+    {p:"lake", txt:"在 State & Lake，离 ① 和 ⑦ 都近。"},
+    {p:"clarkdiv", txt:"去 North Avenue Beach 用这一站。"},
+    {p:"bus22", txt:"就在酒店旁边，北行到 Clark/North，离 North Avenue Beach 走路约 12 分钟。"},
+    {ico:"📱", name:"看实时到站", txt:"用 Transit app 或 Ventra app，清早和深夜班次少。"}]},
+  {h:"🍔 吃饭", list:[
+    {p:"m600", txt:"就在酒店对面，12/25 和 12/26 的晚饭。"},
+    {p:"m10", txt:"12/26 午饭，离 360 近。"},
+    {p:"m233", txt:"12/26 早饭，就在 ⑦ 旁边。"},
+    {p:"t360", name:"360 的 CloudBar", txt:"观景台上没有餐厅，CloudBar 卖小吃、咖啡和酒。"},
+    {ico:"❗", name:"注意", txt:"酒店早餐要另付钱；12/25 Meijer 关门，早午饭从家带；圣诞当天各店营业时间可能变。"}]}
+];
+
+const CHECKS = [
+  ["c1","买 360 门票：12/26 14:30 入场（周五到周日和节假日周末常常卖光）"],
+  ["c2",'发邮件问 360 能不能带三脚架：<a href="mailto:info@360chicago.com" style="color:var(--ocean)">info@360chicago.com</a>'],
+  ["c3","12/24 再看一次天气，留意烟花会不会取消"],
+  ["c4","问 Best Western：12/25 11:30 能不能先停车、寄存行李，充电点是不是特斯拉插头"],
+  ["c5","准备 12/25 的早午饭（Meijer 圣诞关门）"],
+  ["c6","备用电池、镜头布、贴玻璃用的橡胶遮光罩"],
+  ["c7","手机装好 Ventra 和 Transit app，12/25 第一次进站时买 1-Day Pass"],
+  ["c8","车停两晚前关掉哨兵模式"],
+  ["c9","酒店不让 12/25 提前停车的话，在 SpotHero 订当天白天的 200 N Clark 车位"]
+];
+const WEATHER = [
+  ["34°F","12.25 晴间多云","最低 24°F，阵风 32 mph"],
+  ["39°F","12.26 多云","最低约 30°F，阵风 29 mph，夜里转晴间多云"],
+  ["37°F","12.27 晴间多云","出发前再确认一次"]
+];
+const NOTES = [
+  "360 圣诞当天闭馆，所以排在 12/26。",
+  "12/25 Bears 对 Packers 在 Soldier Field,12:00 开球，约 15:15 结束，Museum Campus 一带人多车多。",
+  "Navy Pier 冬季烟花 12/26 20:00 是本季最后一场，免费，约 10 分钟，看天气，取消不补放。"
+];
+
+/* 标签页:总览 + 每天 + 三个资料页 */
+const PAGES = [{id:"spots",d:"机位",w:"9 + 3 处"},{id:"info",d:"实用信息",w:"充电 · 停车 · 吃饭"},{id:"prep",d:"出发前",w:"清单 · 天气"}];
+const uniq = a => [...new Set(a)];
+const PAGE_VIEWS = {
+  ov:[{legs:[DAYS[0].views[1].legs[0], DAYS[2].views[0].legs[0]], open:["home","richmond","lafayette","hotel","doty","home"], mode:"driving"}],
+  spots:[{label:"全部", legs:[], show:SPOTS.map(s=>s.p), open:["hotel","s9"], mode:"walking"},
+         {label:"Loop 街景", legs:[], show:["hotel","s1","s2","s3","s4","s5","s6","s7","s8","s9"]}],
+  info:[{label:"市区", legs:[], show:["hotel","s5","canal","grand","lake","clarkdiv","bus22","m600","m10","m233","t360"]},
+        {label:"公路充电", legs:[], show:["home","richmond","lafayette","merrill","doty","hotel"]}]
+};
+PAGE_VIEWS.prep = PAGE_VIEWS.ov;
+
+/* ---- 通用工具 ---- */
+const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const COLOR = {sight:'#1f7a5c', charge:'#c8463c', hotel:'#e8825a', food:'#e8825a', start:'#8a938f', station:'#7a5cc0'};
+const BY = {D:{c:'#2a7fb8',hi:'#1c6fa0',i:'🚗',m:'DRIVING'}, W:{c:'#1f7a5c',hi:'#155c44',i:'🚶',m:'WALKING'}, T:{c:'#7a5cc0',hi:'#5b3fa3',i:'🚇',m:'TRANSIT'}};
+const placeLink = q => 'https://www.google.com/maps/search/?api=1&query=' + enc(q);
+const navLink = (q,mode) => 'https://www.google.com/maps/dir/?api=1&destination=' + enc(q) + '&travelmode=' + mode;
+function openLink(v){
+  if(!v.open) return placeLink('Chicago, IL');
+  const q=v.open.map(k=>P[k].q);
+  // Google 的公交模式不支持途经点,多点时改用步行
+  const mode=v.mode==='transit'?'walking':v.mode;
+  return 'https://www.google.com/maps/dir/?api=1&origin='+enc(q[0])+'&destination='+enc(q[q.length-1])+
+    (q.length>2?'&waypoints='+enc(q.slice(1,-1).join('|')):'')+'&travelmode='+mode;
+}
+const viewsOf = id => PAGE_VIEWS[id] || DAYS.find(d=>d.id===id).views;
+const hm = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+
+/* ======================= 侧栏渲染 ======================= */
+const strip=$('strip'), panel=$('panel'), openA=$('openMaps'), overlay=$('overlay'), tripEl=$('tripTime'), viewsEl=$('views');
+let currentSel='ov', currentView=0;
+
+function buildTabs(){
+  [{id:'ov',d:'总览',w:'全程'}, ...DAYS.map(d=>({id:d.id,d:d.date,w:d.wd})), ...PAGES].forEach(t=>{
+    const b=document.createElement('button'); b.className='tab'+(t.id==='ov'?' ov':''); b.dataset.id=t.id;
+    b.innerHTML=`<span class="d">${t.d}</span><span class="w">${t.w}</span>`;
+    b.onclick=()=>select(t.id); strip.appendChild(b);
+  });
+}
+function links(p,nav,np){
+  const a=[];
+  if(p) a.push(`<a href="${esc(placeLink(P[p].q))}" target="_blank" rel="noopener">📍 地图</a>`);
+  if(nav&&(np||p)) a.push(`<a href="${esc(navLink(P[np||p].q,nav))}" target="_blank" rel="noopener">🧭 导航</a>`);
+  return a.length?`<div class="hlinks">${a.join('')}</div>`:'';
+}
+function itemCard(s){
+  const pl=P[s.p]||{}, cls=[s.move?'move':pl.tag==='charge'?'charge':pl.tag==='food'?'food':pl.tag==='hotel'?'hotel':pl.tag==='start'?'stop':s.opt?'suggest':'', s.key?'key':''].join(' ');
+  const mark=s.move?`<span class="ico">${s.ico}</span>`:pl.tag==='hotel'?'<span class="ico">🏨</span>':`<span class="num">${pl.l}</span>`;
+  const badges=[s.key?'<span class="badge k">重点</span>':'', s.opt?'<span class="badge">可选</span>':'', s.badge?`<span class="badge">${s.badge}</span>`:'', s.by?`<span class="badge">${s.by}</span>`:''].join('');
+  return `<div class="card ${cls}"${s.m!=null?` data-m="${s.m}"`:''}>${mark}
+    <span class="body"><div class="nm">${s.t?`<span class="tm">${s.t}${s.tz?' '+s.tz:''}</span>`:''}${esc(s.name||pl.name)}</div>
+      <div class="bd">${badges}</div><div class="txt">${esc(s.txt)}</div>${links(s.move?null:s.p,s.nav,s.np)}</span></div>`;
+}
+function infoCard(s){
+  const pl=P[s.p]||{};
+  const cls=pl.tag==='charge'?'charge':pl.tag==='food'?'food':pl.tag==='hotel'?'hotel':pl.tag==='station'?'move':pl.tag==='sight'?'':'stop';
+  const mark=s.ico?`<span class="ico">${s.ico}</span>`:pl.tag==='hotel'?'<span class="ico">🏨</span>':`<span class="num"${pl.tag==='station'?' style="background:var(--transit)"':''}>${pl.l}</span>`;
+  return `<div class="card ${cls}">${mark}<span class="body"><div class="nm">${esc(s.name||pl.name)}</div>
+    ${s.when?`<div class="meta">🕒 ${s.when}</div>`:''}<div class="txt">${esc(s.txt)}</div>${links(s.p)}</span></div>`;
+}
+function lightBar(s){
+  const W0=330, W1=1110, pct=m=>(Math.min(Math.max(m,W0),W1)-W0)/(W1-W0)*100;
+  const e=[W0,...s,W1], c=['#16233f','#2f4f86','#4f8bd0','#e9b44c','#a9d5ea','#e9b44c','#4f8bd0','#2f4f86','#16233f'];
+  return `<div class="light" role="img" aria-label="当天光线:日出 ${hm(s[2])},金色时刻 ${hm(s[4])},日落 ${hm(s[5])},天全黑 ${hm(s[7])}">${c.map((x,i)=>`<i style="width:${(pct(e[i+1])-pct(e[i])).toFixed(2)}%;background:${x}"></i>`).join('')}</div>
+    <div class="lticks"><span style="left:0">05:30</span><span style="left:${pct(s[2]).toFixed(1)}%">日出 ${hm(s[2])}</span><span style="left:${pct(s[5]).toFixed(1)}%">日落 ${hm(s[5])}</span><span style="left:100%">18:30</span></div>`;
+}
+function hotelCard(h){
+  if(!h) return `<div class="card" style="opacity:.75"><span class="ico">🧳</span>
+    <span class="body"><div class="nm">回到 Columbus · 行程结束</div><div class="meta">约 19:15(东部时间)到家</div></span></div>`;
+  return `<div class="card hotel"><span class="ico">🏨</span><span class="body"><div class="nm">Best Western River North</div>
+    <div class="meta">125 W Ohio St · 12.25、12.26 连住两晚</div><div><span class="badge">🅿️ 停车每天 $49–52</span><span class="badge">早餐另付</span></div>${links('hotel','walking')}</span></div>`;
+}
+function renderDayPanel(d){
+  const spots=uniq(d.items.filter(s=>s.p&&P[s.p].tag==='sight').map(s=>s.p)).length, ch=d.items.filter(s=>s.p&&P[s.p].tag==='charge').length;
+  panel.innerHTML=`<div class="route">${d.date} ${d.wd}</div><h2>${d.from} → ${d.to}</h2>
+    <div class="note" style="margin-top:8px">${d.note}</div>
+    <div class="figs">${d.figs.map(f=>`<div><span>${f[0]}</span><b>${f[1]}</b></div>`).join('')}</div>${lightBar(d.sun)}
+    <div class="sec">📍 当天安排(${spots} 个机位${ch?` · ${ch} 次充电`:''})</div>${d.items.map(itemCard).join('')}
+    <div class="sec">${d.hotel?'🏨 今晚住宿':'🏁 终点'}</div>${hotelCard(d.hotel)}`;
+}
+function renderOverviewPanel(){
+  panel.innerHTML=`<h2>全程总览 · 3 天 2 晚</h2><div class="route">Columbus ↺ Chicago</div>
+    <div class="note">九个街景机位各拍一次白天、一次夜景;天际线拍一次日出、一次日落加蓝调。车停在酒店,市区步行、坐公交和 L 线。点任意一天看当天路线和时间安排。</div>
+    ${DAYS.map(d=>`<div class="ovday" data-id="${d.id}" role="button" tabindex="0"><div class="dd"><b>${d.date}</b><span>${d.wd.slice(0,2)}</span></div>
+      <div class="oc"><div class="r">${d.title}</div><div class="s">${d.sum}</div><div class="s">🏨 ${d.hotel?'Best Western River North':'回到 Columbus'}</div></div>
+      <span class="go" style="color:var(--muted)">›</span></div>`).join('')}
+    <div class="sec">📚 资料</div>
+    ${[['spots','📷','机位','九个街景机位 + 三个天际线机位'],['info','⚡','实用信息','充电、停车、地铁公交、吃饭'],['prep','✅','出发前','清单、天气、注意事项']].map(x=>`<div class="ovday" data-id="${x[0]}" role="button" tabindex="0"><div class="dd"><b>${x[1]}</b></div><div class="oc"><div class="r">${x[2]}</div><div class="s">${x[3]}</div></div><span class="go" style="color:var(--muted)">›</span></div>`).join('')}`;
+  panel.querySelectorAll('.ovday').forEach(el=>{ el.onclick=()=>select(el.dataset.id); el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();select(el.dataset.id);} }; });
+}
+function renderSpots(){
+  panel.innerHTML=`<h2>机位</h2><div class="note" style="margin-top:8px">九个街景机位各拍一次白天、一次夜景；天际线拍一次日出、一次日落加蓝调。</div>
+    <div class="sec">🏙️ 街景(9)</div>${SPOTS.slice(0,9).map(infoCard).join('')}<div class="sec">🌆 天际线(3)</div>${SPOTS.slice(9).map(infoCard).join('')}`;
+}
+function renderInfo(){ panel.innerHTML=`<h2>实用信息</h2>`+INFO.map(g=>`<div class="sec">${g.h}</div>${g.list.map(infoCard).join('')}`).join(''); }
+function renderPrep(){
+  let done={}; try{ done=JSON.parse(store.get('chi-check')||'{}')||{}; }catch(e){}
+  panel.innerHTML=`<h2>出发前</h2><div class="sec">✅ 清单</div>
+    ${CHECKS.map(c=>`<label class="check"><input type="checkbox" id="${c[0]}"${done[c[0]]?' checked':''}><span>${c[1]}</span></label>`).join('')}
+    <div class="sec">🌤️ 天气(12/20 的预报)</div>
+    ${WEATHER.map(w=>`<div class="card stop"><b style="font-size:19px">${w[0]}</b><span class="body"><div class="nm">${w[1]}</div><div class="meta">${w[2]}</div></span></div>`).join('')}
+    <div class="sec">📌 注意</div>${NOTES.map(n=>`<div class="note" style="margin-bottom:9px">${n}</div>`).join('')}
+    <div class="fine">日出、日落、金色时刻和蓝调按天文算法计算(芝加哥市中心),360 的日落按 94 层高度计算;方位角和夹角由坐标算出。步行时间按街区直角距离估算。公交时刻、票价、停车费和营业时间以 CTA 和现场为准。</div>`;
+  panel.querySelectorAll('.check input').forEach(b=>b.onchange=()=>{ done[b.id]=b.checked; store.set('chi-check',JSON.stringify(done)); });
+}
+function buildViews(){
+  const vs=viewsOf(currentSel);
+  viewsEl.innerHTML=vs.length>1?vs.map((v,i)=>`<button type="button" class="${i===currentView?'on':''}">${v.label}</button>`).join(''):'';
+  viewsEl.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ currentView=i; buildViews(); updateMap(); });
+  const v=vs[currentView]; openA.href=openLink(v); openA.style.display=v.open&&v.legs.length?'':'none';
+}
+function select(id){
+  currentSel=id; currentView=0;
+  strip.querySelectorAll('.tab').forEach(t=>{ const on=t.dataset.id===id; t.classList.toggle('active',on); t.setAttribute('aria-pressed',on);
+    if(on) strip.scrollLeft=t.offsetLeft-strip.offsetLeft-60; });
+  ({ov:renderOverviewPanel, spots:renderSpots, info:renderInfo, prep:renderPrep}[id]||(()=>renderDayPanel(DAYS.find(d=>d.id===id))))();
+  panel.scrollTop=0;
+  try{ history.replaceState(null,'','#'+id); }catch(e){}
+  buildViews(); tick(); updateMap();
+}
+
+/* ======================= 现在进行到哪一项 ======================= */
+const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function chicago(){ const p={}; fmt.formatToParts(new Date()).forEach(x=>p[x.type]=x.value); const h=Number(p.hour)%24; return {date:`${p.year}-${p.month}-${p.day}`, min:h*60+Number(p.minute)}; }
+function tick(){
+  const c=chicago(), d=DAYS.find(x=>x.iso===c.date), head='🕒 芝加哥 '+hm(c.min)+' · ';
+  panel.querySelectorAll('.card').forEach(x=>x.classList.remove('past','cur','next')); panel.querySelectorAll('.badge.st').forEach(x=>x.remove());
+  if(!d){
+    const n=Math.round((Date.parse(DAYS[0].iso)-Date.parse(c.date))/864e5);
+    $('now').textContent=head+(n>0?`还有 ${n} 天出发：12/25 东部时间 05:30 从 Columbus 出发`:'行程已经结束'); return;
+  }
+  const it=d.items.filter(s=>s.m!=null), cur=it.filter(s=>s.m<=c.min).pop(), nx=it.find(s=>s.m>c.min), nm=s=>s.name||P[s.p].name;
+  $('now').textContent=head+(cur?'进行中：'+nm(cur):'今天的行程还没开始')+(nx?` · 下一项 ${nx.t}${nx.tz?' '+nx.tz:''} ${nm(nx)}`:' · 今天最后一项');
+  if(currentSel!==d.id) return;
+  panel.querySelectorAll('.card[data-m]').forEach(el=>{ const m=Number(el.dataset.m), st=cur&&m===cur.m?['cur','进行中']:nx&&m===nx.m?['next','下一项']:null;
+    if(st){ el.classList.add(st[0]); el.querySelector('.bd').insertAdjacentHTML('afterbegin',`<span class="badge st">${st[1]}</span>`); }
+    else if(cur&&m<cur.m) el.classList.add('past'); });
+}
+
+/* ======================= Google 地图 ======================= */
+let mapsReady=false, gmap, gDir, gInfo, gLines=[], gMarkers=[], mapToken=0;
+const routeCache={};
+const LL=k=>({lat:P[k].ll[0],lng:P[k].ll[1]});
+function onMapsReady(){
+  gmap=new google.maps.Map($('map'),{center:{lat:41.885,lng:-87.627}, zoom:13, mapTypeControl:false, streetViewControl:false, fullscreenControl:true, gestureHandling:'greedy'});
+  gDir=new google.maps.DirectionsService(); gInfo=new google.maps.InfoWindow();
+  mapsReady=true; overlay.classList.add('hidden'); updateMap();
+}
+window.onMapsReady=onMapsReady;
+window.gm_authFailure=()=>showOverlay('auth');
+function clearMap(){ gMarkers.forEach(m=>m.setMap(null)); gMarkers=[]; gLines.forEach(l=>l.setMap(null)); gLines=[]; if(gInfo) gInfo.close(); }
+function infoHtml(k){
+  const p=P[k], d=DAYS.find(x=>x.id===currentSel);
+  const when=d?d.items.filter(s=>s.p===k&&s.t).map(s=>s.t+(s.badge?' '+s.badge:'')):SPOTS.filter(s=>s.p===k).map(s=>s.when);
+  return `<div style="font:13px/1.5 -apple-system,sans-serif;max-width:210px;color:#222"><b>${esc(p.name)}</b>
+    ${when.map(w=>`<div style="font-size:12px;color:#666;margin-top:3px">🕒 ${w}</div>`).join('')}
+    <div style="margin-top:6px"><a href="${esc(placeLink(p.q))}" target="_blank" rel="noopener" style="color:#2a7fb8;text-decoration:none">在 Google 地图打开 ↗</a></div></div>`;
+}
+function fmtDur(sec){ const t=Math.round(sec/60), h=Math.floor(t/60), m=t%60; return h&&m?`${h} 小时 ${m} 分`:h?`${h} 小时`:`${m} 分`; }
+const mi=m=>{ const x=m/1609.34; return (x<10?x.toFixed(1):Math.round(x))+' 英里'; };
+function addLine(path,by,html,dashed){
+  const b=BY[by], base=dashed?{strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:.9,strokeColor:b.c,scale:3},offset:'0',repeat:'13px'}]}:{strokeOpacity:.85};
+  const vis=new google.maps.Polyline({map:gmap,path,strokeColor:b.c,strokeWeight:5,clickable:false,zIndex:by==='W'?2:1,...base});
+  const hit=new google.maps.Polyline({map:gmap,path,strokeOpacity:0,strokeWeight:18,clickable:true,zIndex:3});
+  if(!dashed){ hit.addListener('mouseover',()=>vis.setOptions({strokeWeight:8,strokeColor:b.hi})); hit.addListener('mouseout',()=>vis.setOptions({strokeWeight:5,strokeColor:b.c})); }
+  hit.addListener('click',e=>{ gInfo.setContent(html); gInfo.setPosition(e.latLng); gInfo.open(gmap); });
+  gLines.push(vis,hit);
+}
+const legHtml=(a,b,by,t)=>`<div style="font:13px/1.5 -apple-system,sans-serif;color:#222;max-width:220px"><b>${esc(P[a].name)} → ${esc(P[b].name)}</b><div style="margin-top:4px;color:${BY[by].c};font-weight:700">${BY[by].i} ${t}</div></div>`;
+function drawLeg(leg,res){
+  if(!res){ // 查不到路线时用虚线直连,不让整张图空着
+    for(let i=1;i<leg.pts.length;i++) addLine([LL(leg.pts[i-1]),LL(leg.pts[i])],leg.by,legHtml(leg.pts[i-1],leg.pts[i],leg.by,'示意连线,点卡片里的导航看实际路线'),true);
+    return;
+  }
+  res.routes[0].legs.forEach((l,i)=>{ const html=legHtml(leg.pts[i],leg.pts[i+1],leg.by,`${l.duration.text} · ${l.distance.text}`);
+    if(leg.by!=='T') return addLine(l.steps.flatMap(s=>s.path),leg.by,html);
+    l.steps.forEach(s=>addLine(s.path,s.travel_mode==='WALKING'?'W':'T',html));
+  });
+}
+function route(leg,token){
+  const key=JSON.stringify(leg); if(routeCache[key]) return Promise.resolve(routeCache[key]);
+  const req={origin:LL(leg.pts[0]), destination:LL(leg.pts[leg.pts.length-1]), travelMode:BY[leg.by].m, unitSystem:google.maps.UnitSystem.IMPERIAL};
+  if(leg.by==='T'){ let t=new Date(leg.dep); while(t<Date.now()) t=new Date(+t+7*864e5); req.transitOptions={departureTime:t}; }
+  else req.waypoints=leg.pts.slice(1,-1).map(k=>({location:LL(k),stopover:true}));
+  return new Promise(done=>{ const run=n=>{ if(token!==mapToken) return done(null);
+    gDir.route(req,(res,st)=>{ if(st==='OK'){ routeCache[key]=res; done(res); }
+      else if(st==='OVER_QUERY_LIMIT'&&n<5) setTimeout(()=>run(n+1),500*n);
+      else { console.warn('route',st,leg.pts.join('>')); done(null); } }).catch(()=>{}); }; run(1); });
+}
+async function updateMap(){
+  if(!mapsReady) return;
+  clearMap(); const token=++mapToken, v=viewsOf(currentSel)[currentView];
+  const keys=v.show||uniq([...v.legs.flatMap(l=>l.pts), ...(currentSel==='d27'?['adler']:[])]);
+  const bounds=new google.maps.LatLngBounds();
+  keys.forEach(k=>{ const p=P[k], big=p.tag==='hotel'||p.tag==='start'; bounds.extend(LL(k));
+    const mk=new google.maps.Marker({position:LL(k),map:gmap,title:p.name,zIndex:p.tag==='sight'?4:big?3:2,
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:big?13:11,fillColor:COLOR[p.tag],fillOpacity:1,strokeColor:'#ffffff',strokeWeight:2.5},
+      label:{text:p.l,color:'#ffffff',fontSize:'12px',fontWeight:'700'}});
+    mk.addListener('click',()=>{ gInfo.setContent(infoHtml(k)); gInfo.open({anchor:mk,map:gmap}); }); gMarkers.push(mk); });
+  gmap.fitBounds(bounds,56);
+  if(!v.legs.length){ tripEl.textContent=''; return; }
+  tripEl.textContent='路线计算中…';
+  const tot={D:[0,0],W:[0,0],T:[0,0]}; let miss=0;
+  await Promise.all(v.legs.map(async (leg,i)=>{
+    await new Promise(r=>setTimeout(r,i*250)); if(token!==mapToken) return;
+    const res=await route(leg,token); if(token!==mapToken) return;
+    drawLeg(leg,res); if(!res){ miss++; return; }
+    res.routes[0].legs.forEach(l=>{ tot[leg.by][0]+=l.duration.value; tot[leg.by][1]+=l.distance.value; });
+  }));
+  if(token!==mapToken) return;
+  const out=[]; if(tot.D[0]) out.push(`🚗 ${v.legs.length>1?'往返':''}车程约 ${fmtDur(tot.D[0])} · ${mi(tot.D[1])}`);
+  if(tot.W[0]) out.push(`🚶 步行约 ${fmtDur(tot.W[0])} · ${mi(tot.W[1])}`);
+  if(tot.T[0]) out.push(`🚇 公交约 ${fmtDur(tot.T[0])}`);
+  tripEl.textContent=out.join(' · ')+(miss?'(部分路线为示意)':'');
+}
+
+/* ======================= 加载脚本 / 提示 ======================= */
+function showOverlay(kind){
+  let html;
+  if(kind==='auth') html=`<div class="box"><h3>⚠️ API Key 无效或未授权</h3>
+    <p>请确认这个 key 已经启用了 <b>Maps JavaScript API</b>、<b>Directions API</b>、<b>Geocoding API</b> 三个服务,且 key 填写正确。改好后刷新页面。</p></div>`;
+  else if(kind==='load') html=`<div class="box"><h3>⚠️ 地图脚本加载失败</h3>
+    <p>请检查网络连接,以及顶部的 <code>GOOGLE_MAPS_API_KEY</code> 是否填写正确,然后刷新页面。</p></div>`;
+  else html=`<div class="box">
+    <h3>🔑 需要一个免费的 Google Maps API Key</h3>
+    <p>地图标记功能要用 Google 的 Maps API。拿 key 约 2–3 分钟,个人本地使用在免费额度内基本不花钱:</p>
+    <ol>
+      <li>打开 <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> 登录</li>
+      <li>顶部新建一个项目(或选已有的)</li>
+      <li>「API 和服务」→「库」,搜索并<b>启用</b>这三个:<b>Maps JavaScript API</b>、<b>Directions API</b>、<b>Geocoding API</b></li>
+      <li>「API 和服务」→「凭据」→「创建凭据」→「API 密钥」,复制生成的 key</li>
+      <li>用编辑器打开本文件,把顶部这行的引号填上 key:<br><code>const GOOGLE_MAPS_API_KEY = "把key填这里";</code><br>保存后刷新页面即可</li>
+    </ol>
+    <p class="tip">🔒 安全建议:在 key 的「API 限制」里只勾选上面三个 API。本地文件用「网站来源」限制不方便,先用 API 限制即可。</p></div>`;
+  overlay.innerHTML=html; overlay.classList.remove('hidden');
+}
+function loadMaps(){
+  if(!GOOGLE_MAPS_API_KEY){ showOverlay('need'); return; }
+  const s=document.createElement('script');
+  s.src=`https://maps.googleapis.com/maps/api/js?key=${enc(GOOGLE_MAPS_API_KEY)}&callback=onMapsReady&language=zh-CN&region=US`;
+  s.async=true; s.defer=true; s.onerror=()=>showOverlay('load');
+  document.head.appendChild(s);
+}
+
+/* ======================= 启动 ======================= */
+buildTabs();
+const ALL=['ov',...DAYS.map(d=>d.id),...PAGES.map(p=>p.id)], today=DAYS.find(d=>d.iso===chicago().date);
+const hash=location.hash.slice(1);
+select(ALL.includes(hash)?hash:today?today.id:'ov');   // 旅途中直接打开当天
+const curCard=panel.querySelector('.card.cur'); if(curCard) panel.scrollTop=curCard.offsetTop-panel.offsetTop-12;   // 直接滚到进行中的那一项
+setInterval(tick,60000);
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(ALL.includes(h)&&h!==currentSel) select(h); });
+loadMaps();
+</script>
+</body>
+</html>
